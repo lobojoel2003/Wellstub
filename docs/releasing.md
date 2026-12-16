@@ -35,10 +35,15 @@ The **Release** workflow then:
 1. checks the tag matches `VERSION` and creates a draft release with the
    changelog section as notes;
 2. builds the `wellstub-extract` sidecar and the app on Linux (`.deb`, `.rpm`,
-   `.AppImage`), macOS Apple silicon (`.dmg`) and Windows (`.msi`,
-   `-setup.exe`), stamped with the run number as the build number;
+   `.AppImage`), macOS on Apple silicon and Intel (`.dmg`) and Windows
+   (`.msi`, `-setup.exe`), stamped with the run number as the build number;
 3. builds the `wellstub-parsers` wheel and source distribution;
 4. uploads `SHA256SUMS.txt` and publishes the release.
+
+If a platform's job never gets a runner (GitHub's macOS queues sometimes
+cancel jobs), the release is still published with the other platforms. Re-run
+the failed job from the Actions tab; it uploads its installer and refreshes
+`SHA256SUMS.txt`.
 
 To rebuild an existing tag, run the workflow by hand from the Actions tab with
 the tag as input.

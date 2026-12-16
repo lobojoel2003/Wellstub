@@ -93,6 +93,7 @@ Get the latest installer from **[Releases](https://github.com/lobojoel2003/Wells
 |---|---|
 | Windows 10 and 11 (64-bit) | `Wellstub_<version>_x64-setup.exe`, or the `.msi` |
 | macOS 11+ on Apple silicon | `Wellstub_<version>_aarch64.dmg` |
+| macOS 11+ on Intel | `Wellstub_<version>_x64.dmg` |
 | Ubuntu, Debian | `Wellstub_<version>_amd64.deb` |
 | Fedora, openSUSE | `Wellstub-<version>-1.x86_64.rpm` |
 | Any Linux | `Wellstub_<version>_amd64.AppImage` |
@@ -104,8 +105,6 @@ time:
 - **macOS**: right-click Wellstub in Applications and choose *Open*. If macOS
   says the app is damaged, run `xattr -cr /Applications/Wellstub.app` once.
 - Check any download against `SHA256SUMS.txt` on the release page.
-
-Intel Macs can build from source (below).
 
 ## Quick start
 

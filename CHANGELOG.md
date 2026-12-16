@@ -15,7 +15,7 @@ First public release.
 
 ### Added
 
-- **Desktop app** for Windows, macOS (Apple silicon) and Linux, built with Tauri
+- **Desktop app** for Windows, macOS (Apple silicon and Intel) and Linux, built with Tauri
   and SQLite. Everything stays on the owner's computer: no network access, no
   accounts, no telemetry.
 - **Import** of PDF check stubs, CSV/TSV/Excel portal exports, Form 1099-MISC

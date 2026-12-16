@@ -56,6 +56,7 @@ jobs:
             echo "|---|---|"
             echo "| Windows 10/11 (64-bit) | \`Wellstub_${version}_x64-setup.exe\` (installer) or \`Wellstub_${version}_x64_en-US.msi\` |"
             echo "| macOS 11+ (Apple silicon) | \`Wellstub_${version}_aarch64.dmg\` |"
+            echo "| macOS 11+ (Intel) | \`Wellstub_${version}_x64.dmg\` |"
             echo "| Linux (Debian, Ubuntu) | \`Wellstub_${version}_amd64.deb\` |"
             echo "| Linux (Fedora, openSUSE) | \`Wellstub-${version}-1.x86_64.rpm\` |"
             echo "| Linux (any) | \`Wellstub_${version}_amd64.AppImage\` |"
@@ -84,9 +85,13 @@ jobs:
             os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             bundles: deb,rpm,appimage
-          - name: macOS
+          - name: macOS (Apple silicon)
             os: macos-latest
             target: aarch64-apple-darwin
+            bundles: dmg
+          - name: macOS (Intel)
+            os: macos-15-intel
+            target: x86_64-apple-darwin
             bundles: dmg
           - name: Windows
             os: windows-latest
@@ -140,6 +145,15 @@ jobs:
           ls -la out
           test -n "$(ls out)"
           gh release upload "$TAG" out/* --clobber
+      - name: Refresh checksums (re-runs after publishing)
+        run: |
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "false" ]; then
+            mkdir -p sums && cd sums
+            gh release download "$TAG" --skip-existing
+            rm -f SHA256SUMS.txt
+            sha256sum * > SHA256SUMS.txt
+            gh release upload "$TAG" SHA256SUMS.txt --clobber
+          fi
 
   python:
     name: Python package
@@ -160,15 +174,19 @@ jobs:
       - name: Upload to the release
         run: gh release upload "$TAG" out/* --clobber
 
+  # Publishes even if one platform's runner never started (GitHub's macOS queues can
+  # cancel a job); re-run that job later and it adds its installer and checksums.
   publish:
     name: Publish
     needs: [prepare, installers, python]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.python.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checksums
         run: |
           mkdir assets && cd assets
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --skip-existing
+          ls *.deb *.exe >/dev/null  # at least Linux and Windows must be there
           rm -f SHA256SUMS.txt
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
