@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 300" width="620" height="150">
+  <g transform="translate(0,0) scale(0.29296875)">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#2463a8"/>
+      <stop offset="1" stop-color="#0e2a4d"/>
+    </linearGradient>
+    <filter id="s" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#06172b" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#bg)"/>
+  <path d="M 320 212 L 704 212 Q 732 212 732 240 L 732 800 L 704.5 756.0 L 677.0 800.0 L 649.5 756.0 L 622.0 800.0 L 594.5 756.0 L 567.0 800.0 L 539.5 756.0 L 512.0 800.0 L 484.5 756.0 L 457.0 800.0 L 429.5 756.0 L 402.0 800.0 L 374.5 756.0 L 347.0 800.0 L 319.5 756.0 L 292.0 800.0 L 292 240 Q 292 212 320 212 Z" fill="#ffffff" filter="url(#s)"/>
+  <path d="M 512 262 C 512 262 452 336 452 378 A 60 60 0 0 0 572 378 C 572 336 512 262 512 262 Z" fill="#1b4f8f"/>
+  <rect x="332" y="498" width="360" height="30" rx="15" fill="#c7d2e1"/><rect x="332" y="560" width="300" height="30" rx="15" fill="#c7d2e1"/><rect x="332" y="622" width="360" height="30" rx="15" fill="#f47230"/><rect x="332" y="684" width="260" height="30" rx="15" fill="#c7d2e1"/>
+  <circle cx="742" cy="637" r="22" fill="#f47230"/>
+</g>
+  <text x="320" y="170" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="124" font-weight="700" fill="#0e2a4d" letter-spacing="-3">Wellstub</text>
+  <text x="324" y="232" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" fill="#4a5b70">Royalty statements, read and checked</text>
+</svg>
