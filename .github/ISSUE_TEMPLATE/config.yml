@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Writing your own parser
+    url: https://github.com/lobojoel2003/Wellstub/blob/main/docs/writing-a-parser.md
+    about: A parser for one operator's layout is usually 50 to 100 lines of Python.
+  - name: Report a security problem
+    url: https://github.com/lobojoel2003/Wellstub/security/advisories/new
+    about: Please report vulnerabilities privately.

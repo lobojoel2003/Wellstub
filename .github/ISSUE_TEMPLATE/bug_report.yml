@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in Wellstub doesn't work or gives a wrong answer.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. **Do not attach real royalty statements, 1099s or bank exports**:
+        they carry your name, address, owner numbers and income. If a file is needed, see
+        "Sharing a statement safely" in CONTRIBUTING.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did Wellstub do instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Wellstub version and build
+      description: From About, e.g. `1.0.0+build.42.abc1234`.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else?
+      description: Error messages, the parser that read the file (Import page), screenshots with personal details covered.

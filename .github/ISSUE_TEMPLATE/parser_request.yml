@@ -1,0 +1,43 @@
+name: Parser request
+description: Wellstub can't read an operator's statements.
+labels: [parser]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Parsers are written from a statement's **layout**, not its numbers. Please describe the
+        layout and, if you can, share a statement with every personal detail replaced (see
+        "Sharing a statement safely" in CONTRIBUTING.md). **Never post an unredacted statement.**
+  - type: input
+    id: operator
+    attributes:
+      label: Operator (payor) name
+      placeholder: e.g. Example Operating LLC
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: File type
+      options: [PDF check stub, CSV export, Excel export, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did Wellstub say?
+      description: The message on the import result, e.g. "No parser recognized ...".
+  - type: textarea
+    id: layout
+    attributes:
+      label: Layout
+      description: Column headings in order, how wells and months are laid out, where the check number, date and amount appear.
+    validations:
+      required: true
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Privacy
+      options:
+        - label: Any file or screenshot I attached has my name, address, owner number, account numbers and amounts replaced.
+          required: true

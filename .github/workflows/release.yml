@@ -1,0 +1,177 @@
+name: Release
+
+# Push a tag like v1.2.3 (after `python scripts/version.py bump 1.2.3` and a CHANGELOG
+# entry) and this builds installers for every platform, the Python package, and
+# checksums, then publishes the GitHub release.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)build, e.g. v1.0.0
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  WELLSTUB_BUILD_NUMBER: ${{ github.run_number }}
+  WELLSTUB_COMMIT: ${{ github.sha }}
+  GH_TOKEN: ${{ github.token }}
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    name: Prepare release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check versions against the tag
+        id: v
+        run: |
+          python scripts/version.py check --tag "$TAG"
+          echo "version=$(python scripts/version.py show)" >> "$GITHUB_OUTPUT"
+      - name: Create the draft release
+        run: |
+          version=$(python scripts/version.py show)
+          {
+            python scripts/version.py notes "$version"
+            echo
+            echo "## Downloads"
+            echo
+            echo "| Platform | File |"
+            echo "|---|---|"
+            echo "| Windows 10/11 (64-bit) | \`Wellstub_${version}_x64-setup.exe\` (installer) or \`Wellstub_${version}_x64_en-US.msi\` |"
+            echo "| macOS 11+ (Apple silicon) | \`Wellstub_${version}_aarch64.dmg\` |"
+            echo "| Linux (Debian, Ubuntu) | \`Wellstub_${version}_amd64.deb\` |"
+            echo "| Linux (Fedora, openSUSE) | \`Wellstub-${version}-1.x86_64.rpm\` |"
+            echo "| Linux (any) | \`Wellstub_${version}_amd64.AppImage\` |"
+            echo "| Python parser engine | \`wellstub_parsers-${version}-py3-none-any.whl\` |"
+            echo
+            echo "The installers are not code-signed yet. On Windows choose *More info > Run anyway*;"
+            echo "on macOS right-click Wellstub and choose *Open* the first time (or run"
+            echo "\`xattr -cr /Applications/Wellstub.app\`). Verify downloads against \`SHA256SUMS.txt\`."
+            echo
+            echo "Build ${{ github.run_number }} from commit ${GITHUB_SHA::7}."
+          } > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --draft --notes-file notes.md --title "Wellstub $version"
+          else
+            gh release create "$TAG" --draft --verify-tag --title "Wellstub $version" --notes-file notes.md
+          fi
+
+  installers:
+    name: ${{ matrix.name }}
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+          - name: macOS
+            os: macos-latest
+            target: aarch64-apple-darwin
+            bundles: dmg
+          - name: Windows
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: msi,nsis
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev \
+            libayatana-appindicator3-dev libssl-dev libxdo-dev patchelf rpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+          key: release-${{ matrix.target }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build the wellstub-extract sidecar
+        run: |
+          python -m pip install "./parsers[sidecar]"
+          python scripts/build_sidecar.py --target ${{ matrix.target }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Build installers
+        working-directory: app
+        run: |
+          npm ci
+          npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} \
+            --config src-tauri/tauri.bundle.conf.json
+      - name: Upload to the release
+        run: |
+          mkdir -p out
+          find app/src-tauri/target/${{ matrix.target }}/release/bundle -maxdepth 2 -type f \
+            \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' \
+               -o -name '*.msi' -o -name '*-setup.exe' \) -exec cp {} out/ \;
+          ls -la out
+          test -n "$(ls out)"
+          gh release upload "$TAG" out/* --clobber
+
+  python:
+    name: Python package
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build wheel and sdist
+        run: |
+          python -m pip install build
+          python -m build parsers --outdir out
+          ls -la out
+      - name: Upload to the release
+        run: gh release upload "$TAG" out/* --clobber
+
+  publish:
+    name: Publish
+    needs: [prepare, installers, python]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checksums
+        run: |
+          mkdir assets && cd assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --skip-existing
+          rm -f SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Publish the release
+        run: gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
