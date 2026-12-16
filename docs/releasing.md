@@ -45,7 +45,8 @@ the tag as input.
 
 ## Build numbers
 
-Every CI run stamps its `github.run_number` and commit into the binary. Builds
-from `main` are uploaded as workflow artifacts named
+Every CI run stamps its `github.run_number` and commit into the binary. Linux
+and Windows builds from `main` are uploaded as workflow artifacts named
 `Wellstub-<version>+build.<run>-<target>`, so any build can be traced to its
-commit from *About*.
+commit from *About*. macOS is built only by the release workflow, because
+GitHub's Apple-silicon runners are often queued for a long time.
