@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Wellstub",
+  "version": "1.0.0",
+  "identifier": "io.github.lobojoel2003.wellstub",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Wellstub",
+        "width": 1320,
+        "height": 860,
+        "minWidth": 1024,
+        "minHeight": 680,
+        "center": true,
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Finance",
+    "shortDescription": "Reads oil and gas royalty statements and flags changes",
+    "longDescription": "Wellstub reads the monthly royalty statements mineral owners get from oil and gas operators (PDF, CSV or Excel), turns every operator's format into one ledger per well per month, charts how much post-production deductions take, and flags decimal changes, missing months, checks that don't match their statements and 1099s that don't match the year. Each flag comes with a plain question to send the operator. Everything stays on your computer.",
+    "copyright": "Copyright (C) 2026 Wellstub contributors. Licensed under GPL-3.0-or-later.",
+    "license": "GPL-3.0-or-later",
+    "publisher": "Wellstub contributors",
+    "homepage": "https://github.com/lobojoel2003/Wellstub",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../../samples/": "samples/"
+    },
+    "linux": {
+      "deb": {
+        "section": "utils"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

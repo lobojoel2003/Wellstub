@@ -1,0 +1,40 @@
+[package]
+name = "wellstub"
+version = "1.0.0"
+description = "Reads oil and gas royalty statements and flags changes"
+authors = ["Wellstub contributors"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/lobojoel2003/Wellstub"
+homepage = "https://github.com/lobojoel2003/Wellstub"
+edition = "2021"
+rust-version = "1.89"
+default-run = "wellstub"
+publish = false
+
+[lib]
+name = "wellstub_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+tauri-plugin-dialog = "2.9"
+tauri-plugin-opener = "2.7"
+tauri-plugin-clipboard-manager = "2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
+rust_xlsxwriter = "0.106"
+csv = "1.4"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
