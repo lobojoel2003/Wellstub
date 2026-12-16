@@ -1,0 +1,28 @@
+# Build output
+/app/dist/
+/app/node_modules/
+/app/src-tauri/target/
+/app/src-tauri/gen/schemas/
+/parsers/build/
+/parsers/dist/
+/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
