@@ -26,7 +26,7 @@ tauri-plugin-clipboard-manager = "2.5"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.44", features = ["bundled", "backup"] }
-rust_xlsxwriter = "0.106"
+rust_xlsxwriter = "0.107"
 csv = "1.4"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 thiserror = "2"
